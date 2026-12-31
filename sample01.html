@@ -1,0 +1,884 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#202522">
+<title>記憶力測驗｜特別調查案件</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --bg: #202522;
+  --panel: #303832;
+  --paper: #eee9dc;
+  --ink: #292c27;
+  --green: #a7b79a;
+  --gold: #c6a66b;
+  --muted: #aeb6aa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 50% 0%, #465247 0%, transparent 55%),
+    var(--bg);
+  color: var(--paper);
+  font-family: 'Noto Serif TC', serif;
+  padding: 24px 16px 50px;
+}
+
+button { font: inherit; }
+
+.container {
+  width: 100%;
+  max-width: 620px;
+  margin: auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 28px;
+}
+
+.logo {
+  border: 1px solid #788575;
+  padding: 7px 10px;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.hero {
+  text-align: center;
+  padding: 35px 15px 28px;
+}
+
+.stamp {
+  display: inline-block;
+  border: 2px solid #bd7770;
+  color: #d38e85;
+  padding: 5px 14px;
+  transform: rotate(-5deg);
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 3px;
+  font-size: 12px;
+  margin-bottom: 25px;
+}
+
+h1 {
+  font-size: clamp(27px, 7vw, 39px);
+  line-height: 1.5;
+  letter-spacing: 2px;
+  margin: 8px 0;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-top: 12px;
+}
+
+.intro-card {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 25px;
+  margin: 22px 0;
+  border-radius: 3px;
+  box-shadow: 5px 6px 0 rgba(0,0,0,.2);
+  line-height: 2;
+}
+
+.intro-card .small {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #72796c;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--green);
+  color: #1d251e;
+  border: none;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: .2s;
+}
+
+.primary-btn:hover {
+  background: #c2d0b5;
+  transform: translateY(-2px);
+}
+
+.secondary-btn {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid #657064;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.progress-area { margin-bottom: 24px; }
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+
+.progress-track {
+  height: 5px;
+  background: #4b554c;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--gold);
+  width: 0%;
+  transition: width .4s;
+}
+
+.question-card {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 25px 21px;
+  border-radius: 3px;
+  box-shadow: 5px 6px 0 rgba(0,0,0,.18);
+}
+
+.question-number {
+  font-family: 'Share Tech Mono', monospace;
+  color: #71806b;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.question-title {
+  font-size: 20px;
+  line-height: 1.8;
+  margin: 18px 0 24px;
+  font-weight: 600;
+}
+
+.options {
+  display: grid;
+  gap: 11px;
+}
+
+.option {
+  width: 100%;
+  border: 1px solid #c8c5b9;
+  background: #f7f4eb;
+  color: var(--ink);
+  text-align: left;
+  padding: 14px;
+  cursor: pointer;
+  border-radius: 3px;
+  line-height: 1.6;
+  transition: .2s;
+}
+
+.option:hover:not(:disabled) {
+  border-color: #788c71;
+  background: #e5eadf;
+}
+
+.option:disabled { cursor: default; }
+
+.option.correct {
+  background: #dce8d6;
+  border-color: #76916c;
+}
+
+.option.wrong {
+  background: #eee0d9;
+  border-color: #bc8a7b;
+}
+
+.option .letter {
+  font-family: 'Share Tech Mono', monospace;
+  font-weight: bold;
+  margin-right: 12px;
+  color: #76836d;
+}
+
+.feedback {
+  margin-top: 20px;
+  padding: 15px;
+  background: #dfe4d9;
+  border-left: 4px solid #879a7e;
+  line-height: 1.8;
+  color: #303a2e;
+  display: none;
+}
+
+.feedback.show { display: block; }
+
+.feedback-title {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.next-btn { margin-top: 17px; }
+
+.puzzle-section {
+  margin-top: 30px;
+  padding: 20px;
+  border: 1px solid #59675a;
+  background: rgba(255,255,255,.035);
+}
+
+.section-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+
+.puzzle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  aspect-ratio: 1.45;
+  max-width: 390px;
+  margin: auto;
+}
+
+.piece {
+  position: relative;
+  overflow: hidden;
+  background: #3b453d;
+  border: 1px dashed #748071;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #849082;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+}
+
+.piece::before {
+  content: "CLASSIFIED";
+  position: absolute;
+  font-size: 9px;
+  opacity: .5;
+  letter-spacing: 1px;
+}
+
+.piece.unlocked {
+  border: 1px solid #c1ad80;
+  background-image: url("t4-605.jpg");
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+}
+
+.piece.unlocked::before { display: none; }
+
+.piece:nth-child(1) { background-position: left top; }
+.piece:nth-child(2) { background-position: right top; }
+.piece:nth-child(3) { background-position: left bottom; }
+.piece:nth-child(4) { background-position: right bottom; }
+
+.piece.locked-label {
+  z-index: 1;
+}
+
+.puzzle-note {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+  margin-top: 13px;
+}
+
+.result-card {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 26px 23px;
+  line-height: 2;
+  margin: 20px 0;
+  border-radius: 3px;
+}
+
+.result-card h2 {
+  text-align: center;
+  font-size: 24px;
+  margin: 10px 0 20px;
+}
+
+.result-card .case-no {
+  text-align: center;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #78836e;
+}
+
+.full-photo {
+  width: 100%;
+  aspect-ratio: 1.45;
+  object-fit: cover;
+  display: block;
+  margin: 20px 0;
+  border: 5px solid #d7d1c2;
+}
+
+.destination {
+  text-align: center;
+  background: #303a31;
+  color: #f0eadc;
+  padding: 22px;
+  margin-top: 24px;
+  border: 1px solid #829079;
+}
+
+.destination small {
+  font-family: 'Share Tech Mono', monospace;
+  color: #b9c4af;
+  letter-spacing: 3px;
+}
+
+.destination strong {
+  display: block;
+  font-size: 28px;
+  margin: 12px 0;
+  letter-spacing: 4px;
+}
+
+.hidden { display: none !important; }
+
+.footer {
+  text-align: center;
+  color: #879185;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  margin-top: 30px;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 400px) {
+  body { padding: 15px 12px 35px; }
+  .question-card { padding: 20px 16px; }
+  .question-title { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="topbar">
+    <span class="logo">MEMORY TEST / 001</span>
+    <span>OBSERVATION DIVISION</span>
+  </div>
+
+  <!-- 首頁 -->
+  <section id="startScreen" class="screen active">
+    <div class="hero">
+      <div class="stamp">CONFIDENTIAL</div>
+      <h1>記憶力測驗</h1>
+      <div class="subtitle">妳真的有在聽嗎？</div>
+    </div>
+
+    <div class="intro-card">
+      <div class="small">MEMORY ASSESSMENT / NOTICE</div>
+      <p>
+        歡迎參加本次記憶力測驗。
+        請依照題目內容選擇最符合的答案。
+        測驗過程中，系統將逐步分析你的觀察力與記憶能力。
+      </p>
+      <p>
+        請注意：部分題目可能涉及特殊事件，
+        請保持冷靜並依照直覺作答。
+      </p>
+    </div>
+
+    <button class="primary-btn" onclick="startGame()">
+      開始測驗 →
+    </button>
+  </section>
+
+  <!-- 答題頁 -->
+  <section id="gameScreen" class="screen">
+
+    <div class="progress-area">
+      <div class="progress-label">
+        <span>TEST PROGRESS</span>
+        <span id="progressText">01 / 09</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-number" id="questionNumber">
+        QUESTION 01
+      </div>
+      <div class="question-title" id="questionTitle"></div>
+      <div class="options" id="options"></div>
+
+      <div id="feedback" class="feedback">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div id="feedbackText"></div>
+      </div>
+
+      <button
+        id="nextButton"
+        class="primary-btn next-btn hidden"
+        onclick="nextQuestion()">
+        下一題 →
+      </button>
+    </div>
+
+    <!-- 拼圖 -->
+    <div class="puzzle-section">
+      <div class="section-title">EVIDENCE RECOVERY / 檔案修復進度</div>
+
+      <div class="puzzle-grid" id="puzzleGrid">
+        <div class="piece" id="piece0">LOCKED</div>
+        <div class="piece" id="piece1">LOCKED</div>
+        <div class="piece" id="piece2">LOCKED</div>
+        <div class="piece" id="piece3">LOCKED</div>
+      </div>
+
+      <div class="puzzle-note" id="puzzleNote">
+        完成指定測驗，即可取得調查資料。
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 最終結果 -->
+  <section id="resultScreen" class="screen">
+
+    <div class="hero">
+      <div class="stamp">CASE COMPLETED</div>
+      <h1>調查正式結案</h1>
+      <div class="subtitle">FINAL INVESTIGATION REPORT</div>
+    </div>
+
+    <div class="result-card">
+      <div class="case-no">CASE NO. 007 / FINAL REPORT</div>
+      <h2>受測者觀察報告</h2>
+
+      <p>
+        經過多方調查，本局發現，受測者雖然偶爾放空、
+        容易忘記自己的事情，也經常讓生活進度充滿驚喜，
+        但對於身邊重要的人，卻總有著意想不到的細心。
+      </p>
+
+      <p>
+        從最初因為忘記填寫宿舍志願而相遇，
+        到後來一起經歷的各種荒唐事件，
+        這些看似沒有意義的日常，
+        卻逐漸成為只有彼此才能理解的共同故事。
+      </p>
+
+      <p>
+        有些人很奇怪，有些回憶也很荒唐。
+        但很幸運的是，這些故事裡一直都有彼此。
+      </p>
+
+      <p style="text-align:center;font-weight:bold;margin-top:24px;">
+        本局認定：此人值得長期觀察與珍藏。
+      </p>
+    </div>
+
+    <div class="puzzle-section">
+      <div class="section-title">FINAL EVIDENCE / 完整證物</div>
+      <img
+        src="t4-605.jpg"
+        class="full-photo"
+        alt="最終地點照片"
+        onerror="this.style.display='none';document.getElementById('photoMissing').style.display='block';"
+      />
+      <div id="photoMissing" class="hidden">
+        請將地點照片命名為 t4-605.jpg，放在網頁同一個資料夾。
+      </div>
+      <div class="puzzle-note">所有證物已完成修復。</div>
+    </div>
+
+    <div class="destination">
+      <small>FINAL DESTINATION</small>
+      <strong>指定地點</strong>
+      <div>請依照指示前往指定地點。</div>
+      <p style="font-size:12px;color:#c4cbbb;margin-top:15px;">
+        最後一項調查，請本人親自完成確認。
+      </p>
+    </div>
+
+  </section>
+
+  <div class="footer">
+    MEMORY TESTING DEPARTMENT · INTERNAL USE ONLY
+  </div>
+
+</div>
+
+<script>
+/* =====================================
+   題庫設定
+   correct：0=A、1=B、2=C、3=D
+===================================== */
+
+const questions = [
+  {
+    title: "你認為自己的記憶力，最符合哪種情況？",
+    options: [
+      "記得別人的小事，卻常忘記自己的事",
+      "記憶力很好，幾乎不會忘記事情",
+      "只記得有趣的事情，其他事情都不重要",
+      "當下記得很清楚，過一陣子就忘記"
+    ],
+    correct: 0,
+    feedback: "本局初步認定：記憶系統似乎有自己的優先排序。"
+  },
+  {
+    title: "如果有幾位同學因為一個共同原因最後被學校安排住在一起，你覺得可能是哪個？",
+    options: [
+      "大家都填了相同的宿舍志願",
+      "學校特別安排熟識的同學住一起",
+      "有四個人忘記填寫宿舍志願",
+      "大家一起參加宿舍抽籤"
+    ],
+    correct: 2,
+    feedback: "這不是命運安排，是四位同學共同完成了一次行政疏失。"
+  },
+  {
+    title: "曾經有幾個人拿著格紋圍巾，你覺得他扮成哪一種造型？",
+    options: [
+      "聖誕老人",
+      "英倫貴族",
+      "校園風紀股長",
+      "蘇格蘭女孩"
+    ],
+    correct: 3,
+    feedback: "本局確認：格紋圍巾的使用方式，遠遠超出一般人的想像。"
+  },
+  {
+    title: "魔性的笑聲，曾經被拿來做成什麼？",
+    options: [
+      "手機鈴聲",
+      "起床鬧鐘",
+      "群組通知音",
+      "電腦開機音效"
+    ],
+    correct: 1,
+    feedback: "恭喜，某人的笑聲已經成功取得公共服務資格。"
+  },
+  {
+    title: "原本的生活圈裡，後來多了一位特別的成員。她最可能是誰？",
+    options: [
+      "高中朋友",
+      "大學同學",
+      "社團學妹",
+      "遠房親戚"
+    ],
+    correct: 0,
+    feedback: "調查範圍正式擴大，本局已經開始追溯高中時期。"
+  },
+  {
+    title: "共同帶營隊時，某小隊曾經取過一個非常有辨識度的隊名。請問是？",
+    options: [
+      "藍色外星人",
+      "三眼怪聯盟",
+      "綠色蟑螂",
+      "宇宙小隊"
+    ],
+    correct: 2,
+    feedback: "本局已取得重大證據。請勿低估這個隊名的精神感染力。"
+  },
+  {
+    title: "以下哪一組最符合某些人的日常語言習慣？",
+    options: [
+      "早安、午安、晚安",
+      "收到、了解、謝謝",
+      "沒有任何固定用語",
+      "豬頭、可憐、有問題就把問題收回去"
+    ],
+    correct: 3,
+    feedback: "本局發現，某些語句似乎不需要經過大腦思考，就能自動完成輸出。"
+  },
+  {
+    title: "以下哪一件事，最不可能出現在她的月老參拜紀錄？",
+    options: [
+      "找不到月老在哪裡",
+      "月老親自傳訊息提醒",
+      "忘記抽籤",
+      "籤詩已經被抽完"
+    ],
+    correct: 1,
+    feedback: "本局建議下次參拜前，先確認地點、流程及籤詩庫存。"
+  },
+  {
+    title: "根據長期觀察，以下哪一項最符合調查對象的特徵？",
+    options: [
+      "對朋友的小事記得很清楚，自己的事情卻總是往後移",
+      "對所有事情都非常有條理",
+      "從來不會忘東忘西",
+      "不太在意身邊的人"
+    ],
+    correct: 0,
+    feedback: "本局認為，這是一項相當特別的能力。自己的生活偶爾需要重新整理，但重要的人和事，總是被好好放在心上。"
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+let unlockedPieces = 0;
+
+/* =====================================
+   音效：使用 Web Audio API
+===================================== */
+
+let audioContext = null;
+
+function playTone(freq = 500, duration = 0.12, type = "sine") {
+  try {
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.value = freq;
+
+    gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch (e) {
+    console.log("Audio unavailable");
+  }
+}
+
+function playUnlockSound() {
+  playTone(420, 0.13);
+  setTimeout(() => playTone(620, 0.15), 130);
+  setTimeout(() => playTone(820, 0.2), 260);
+}
+
+function playCompleteSound() {
+  [392, 494, 587, 784].forEach((freq, i) => {
+    setTimeout(() => playTone(freq, 0.35), i * 150);
+  });
+}
+
+/* =====================================
+   畫面切換
+===================================== */
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(el => {
+    el.classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function startGame() {
+  playTone(500, 0.12);
+  showScreen("gameScreen");
+  renderQuestion();
+}
+
+/* =====================================
+   題目顯示
+===================================== */
+
+function renderQuestion() {
+  answered = false;
+
+  const q = questions[currentQuestion];
+
+  document.getElementById("questionNumber").textContent =
+    `QUESTION ${String(currentQuestion + 1).padStart(2, "0")}`;
+
+  document.getElementById("questionTitle").textContent = q.title;
+
+  document.getElementById("progressText").textContent =
+    `${String(currentQuestion + 1).padStart(2, "0")} / 09`;
+
+  document.getElementById("progressFill").style.width =
+    `${(currentQuestion / questions.length) * 100}%`;
+
+  document.getElementById("feedback").classList.remove("show");
+  document.getElementById("nextButton").classList.add("hidden");
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.options.forEach((text, index) => {
+    const button = document.createElement("button");
+    button.className = "option";
+
+    const letter = String.fromCharCode(65 + index);
+
+    const span = document.createElement("span");
+    span.className = "letter";
+    span.textContent = letter;
+
+    button.appendChild(span);
+    button.appendChild(document.createTextNode(text));
+
+    button.addEventListener("click", () => selectAnswer(index, button));
+
+    options.appendChild(button);
+  });
+}
+
+/* =====================================
+   作答與回饋
+===================================== */
+
+function selectAnswer(index, selectedButton) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentQuestion];
+  const buttons = document.querySelectorAll(".option");
+  const isCorrect = index === q.correct;
+
+  if (isCorrect) {
+    score++;
+    playTone(700, 0.16);
+    selectedButton.classList.add("correct");
+  } else {
+    playTone(220, 0.18, "triangle");
+    selectedButton.classList.add("wrong");
+    buttons[q.correct].classList.add("correct");
+  }
+
+  buttons.forEach(btn => btn.disabled = true);
+
+  document.getElementById("feedbackTitle").textContent =
+    isCorrect ? "✓ 系統判定：回答正確" : "✦ 系統判定：資料已校正";
+
+  document.getElementById("feedbackText").textContent = q.feedback;
+
+  document.getElementById("feedback").classList.add("show");
+
+  document.getElementById("nextButton").classList.remove("hidden");
+
+  // 每完成兩題解鎖一塊拼圖
+  const completed = currentQuestion + 1;
+
+  if (completed % 2 === 0 && completed <= 8) {
+    unlockPiece(completed / 2 - 1);
+  }
+
+  // 最後一題完成，解鎖所有拼圖
+  if (completed === questions.length) {
+    for (let i = 0; i < 4; i++) {
+      unlockPiece(i);
+    }
+  }
+}
+
+/* =====================================
+   拼圖解鎖
+===================================== */
+
+function unlockPiece(index) {
+  const piece = document.getElementById(`piece${index}`);
+
+  if (!piece || piece.classList.contains("unlocked")) return;
+
+  piece.classList.add("unlocked");
+  piece.textContent = "";
+
+  unlockedPieces++;
+
+  document.getElementById("puzzleNote").textContent =
+    `已取得 ${unlockedPieces} / 4 份證物。`;
+
+  playUnlockSound();
+}
+
+/* =====================================
+   下一題
+===================================== */
+
+function nextQuestion() {
+  currentQuestion++;
+
+  if (currentQuestion >= questions.length) {
+    showResult();
+    return;
+  }
+
+  renderQuestion();
+}
+
+/* =====================================
+   最終調查結果
+===================================== */
+
+function showResult() {
+  document.getElementById("progressFill").style.width = "100%";
+  playCompleteSound();
+  showScreen("resultScreen");
+}
+
+/* =====================================
+   測試重置
+===================================== */
+
+function resetGame() {
+  currentQuestion = 0;
+  score = 0;
+  unlockedPieces = 0;
+  answered = false;
+
+  for (let i = 0; i < 4; i++) {
+    const piece = document.getElementById(`piece${i}`);
+    piece.classList.remove("unlocked");
+    piece.textContent = "LOCKED";
+  }
+
+  document.getElementById("puzzleNote").textContent =
+    "完成指定測驗，即可取得調查資料。";
+
+  showScreen("startScreen");
+}
+</script>
+
+</body>
+</html>
